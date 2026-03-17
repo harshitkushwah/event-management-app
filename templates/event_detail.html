@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-8 pb-12">
+    <!-- Banner Section -->
+    <div class="relative glass rounded-3xl overflow-hidden shadow-sm h-64 sm:h-80 md:h-96 w-full">
+        <img src="{{ url_for('static', filename='uploads/' + event.banner_image) }}" alt="{{ event.title }}"
+            class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 w-full p-6 sm:p-10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span
+                        class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-500/20 text-indigo-200 backdrop-blur-md border border-indigo-400/30 mb-3">
+                        Event
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">{{ event.title }}</h1>
+                </div>
+                {% if current_user.is_authenticated and current_user.id == event.organizer_id %}
+                <div class="flex space-x-3">
+                    <a href="{{ url_for('update_event', event_id=event.id) }}"
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600/80 hover:bg-indigo-700 backdrop-blur-sm transition-colors shadow-sm">
+                        <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                            </path>
+                        </svg>
+                        Edit
+                    </a>
+                    <form action="{{ url_for('delete_event', event_id=event.id) }}" method="POST" class="inline"
+                        onsubmit="return confirm('Are you sure you want to delete this event?');">
+                        <button type="submit"
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-red-600/80 hover:bg-red-700 backdrop-blur-sm transition-colors shadow-sm">
+                            <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                </path>
+                            </svg>
+                            Delete
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="glass p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">About this event</h2>
+                <div
+                    class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 whitespace-pre-line leading-relaxed">
+                    {{ event.description }}
+                </div>
+            </div>
+
+            <!-- Organizer Info -->
+            <div class="glass p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Organizer</h2>
+                <div class="flex items-center">
+                    <div
+                        class="h-14 w-14 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xl font-bold shadow-md">
+                        {{ event.organizer.username[0]|upper }}
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-lg font-medium text-gray-900 dark:text-white">{{ event.organizer.username }}</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Event Creator</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="space-y-8">
+            <div class="glass p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Date & Time</h2>
+                <div class="flex items-start mb-6">
+                    <div class="flex-shrink-0 mt-1">
+                        <svg class="h-6 w-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-base font-medium text-gray-900 dark:text-white">{{ event.date.strftime('%A, %B
+                            %d, %Y') }}</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ event.time.strftime('%I:%M %p') }}</p>
+                    </div>
+                </div>
+
+                <h2
+                    class="text-xl font-bold text-gray-900 dark:text-white mb-6 pt-6 border-t border-gray-200 dark:border-gray-800">
+                    Location</h2>
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 mt-1">
+                        <svg class="h-6 w-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-base font-medium text-gray-900 dark:text-white">{{ event.location }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Card -->
+            <div
+                class="glass p-8 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800 relative overflow-hidden">
+                <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-indigo-500 rounded-full opacity-10 blur-xl">
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Registration</h2>
+
+                {% set attendees = event.current_attendees() %}
+                {% set max = event.max_attendees %}
+                {% set percentage = 0 %}
+                {% if max > 0 %}
+                {% set percentage = (attendees / max) * 100 %}
+                {% endif %}
+
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="font-medium text-gray-700 dark:text-gray-300">Attendees</span>
+                        <span class="font-bold text-gray-900 dark:text-white">{{ attendees }} {% if max > 0 %}/ {{ max
+                            }}{% else %} Registered {% endif %}</span>
+                    </div>
+                    {% if max > 0 %}
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
+                        <div class="bg-indigo-600 h-2.5 rounded-full transition-all duration-1000 ease-out"
+                            data-width="{{ percentage }}"></div>
+                    </div>
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const progressBars = document.querySelectorAll('[data-width]');
+                            progressBars.forEach(bar => {
+                                bar.style.width = bar.getAttribute('data-width') + '%';
+                            });
+                        });
+                    </script>
+                    {% endif %}
+                </div>
+
+                <!-- Attendee Avatars -->
+                {% set regs = event.registrations.limit(5).all() %}
+                {% if regs %}
+                <div class="flex -space-x-3 mb-6">
+                    {% for reg in regs %}
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-purple-600 flex items-center justify-center text-white text-sm font-bold border-2 border-white dark:border-gray-900 shadow-sm z-10"
+                        title="{{ reg.user.username }}">
+                        {{ reg.user.username[0]|upper }}
+                    </div>
+                    {% endfor %}
+                    {% if attendees > 5 %}
+                    <div
+                        class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 border-2 border-white dark:border-gray-900 flex items-center justify-center text-xs font-medium text-gray-600 dark:text-gray-400 z-0">
+                        +{{ attendees - 5 }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 italic">Be the first to join!</p>
+                {% endif %}
+
+                <!-- Action Button -->
+                {% if current_user.is_authenticated %}
+                {% if is_joined %}
+                <form action="{{ url_for('leave_event', event_id=event.id) }}" method="POST">
+                    <button type="submit"
+                        class="w-full flex justify-center py-3 px-4 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm text-sm font-bold text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        Leave Event
+                    </button>
+                </form>
+                {% elif max > 0 and attendees >= max %}
+                <button disabled
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-gray-400 dark:bg-gray-600 cursor-not-allowed">
+                    Event Full
+                </button>
+                {% else %}
+                <form action="{{ url_for('join_event', event_id=event.id) }}" method="POST">
+                    <button type="submit"
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all hover:-translate-y-0.5">
+                        Join Event
+                    </button>
+                </form>
+                {% endif %}
+                {% else %}
+                <a href="{{ url_for('login', next=request.path) }}"
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
+                    Login to Join
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
